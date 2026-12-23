@@ -1,0 +1,1236 @@
+<!-- height: 900 -->
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telespam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #edf3f9;
+    --card: #ffffff;
+    --ink: #0f2135;
+    --muted: #5d7287;
+    --line: #d9e5ef;
+    --accent: #1f9cd8;
+    --accent-dark: #0e7bb3;
+    --accent-soft: #e8f5fc;
+    --ok: #158a58;
+    --ok-soft: #e8f7ef;
+    --err: #cc4141;
+    --err-soft: #fdeeee;
+    --warn: #a96500;
+    --warn-soft: #fff4df;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 18px;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(720px 280px at 8% -8%, #d5ecfb 0%, rgba(213,236,251,0) 65%),
+      radial-gradient(640px 260px at 100% 0%, #e3e9ff 0%, rgba(227,233,255,0) 60%),
+      var(--bg);
+    font-size: 14px;
+    line-height: 1.55;
+    min-height: 100%;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .hidden { display: none !important; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(145deg, #35b3ea, #1182bd); color: #fff; display: grid; place-items: center; box-shadow: 0 7px 16px rgba(17,130,189,.28); flex: none; }
+  h1 { margin: 0; font-size: 19px; line-height: 1.25; letter-spacing: -.01em; font-weight: 700; }
+  .sub { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+  .pill { flex: none; font-size: 11.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #eaf1f7; color: #61788d; border: 1px solid #d7e3ee; white-space: nowrap; transition: .2s; }
+  .pill.ok { background: var(--ok-soft); color: #11784c; border-color: #bce6d1; }
+  .pill.err { background: var(--err-soft); color: #b93434; border-color: #f2c6c6; }
+  .pill.busy { background: var(--accent-soft); color: var(--accent-dark); border-color: #b9e2f7; }
+  .grid { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 14px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px 14px; box-shadow: 0 10px 28px rgba(18, 56, 92, .055); }
+  .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .card-head.between { justify-content: space-between; }
+  .head-left { display: flex; align-items: center; gap: 8px; }
+  .step { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .03em; color: var(--accent-dark); background: var(--accent-soft); border-radius: 6px; padding: 3px 6px; line-height: 1.2; }
+  h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .01em; color: #17324b; }
+  .field { display: block; margin-bottom: 10px; }
+  .label { display: block; font-size: 11.5px; font-weight: 600; color: #4b6480; margin-bottom: 5px; letter-spacing: .015em; }
+  .label small { font-weight: 500; color: #8499ad; font-size: 10.5px; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    background-color: #fbfdff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 11px;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+  }
+  input::placeholder, textarea::placeholder { color: #9bafc2; }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(31,156,216,.15);
+  }
+  #token, #chatId { font-family: var(--mono); font-size: 12.5px; letter-spacing: -.01em; }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23647b92' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    cursor: pointer;
+  }
+  #chatSelect { margin-top: 8px; }
+  .input-wrap { position: relative; }
+  .input-wrap input { padding-right: 40px; }
+  .icon-btn { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #6e859b; display: grid; place-items: center; cursor: pointer; }
+  .icon-btn:hover:not(:disabled) { background: #edf4fa; color: #2f4d68; }
+  .icon-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .row-gap { display: flex; gap: 7px; align-items: stretch; }
+  .row-gap input { flex: 1; min-width: 0; }
+  .conn-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .mini-msg { flex: 1; min-width: 120px; font-size: 11.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+  .mini-msg.ok { color: #11784c; }
+  .mini-msg.err { color: #ba3535; }
+  .hint { margin: 10px 0 0; font-size: 11px; line-height: 1.6; color: #71869a; }
+  .hint strong { color: #3e5a75; font-weight: 600; }
+  .hint code { font-family: var(--mono); font-size: 10px; background: #eef4f9; padding: 1px 5px; border-radius: 5px; color: #3f5f7c; }
+  .storage-note { display: block; margin-top: 4px; color: #a46a10; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: 10px; padding: 9px 13px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.3; cursor: pointer; transition: transform .08s, box-shadow .15s, background .15s, border-color .15s; white-space: nowrap; user-select: none; }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:focus-visible, .seg:focus-visible, .icon-btn:focus-visible, .link-btn:focus-visible { outline: 2px solid #58b6e6; outline-offset: 2px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 9px; }
+  .btn-primary { flex: 1; min-width: 0; color: #fff; background: linear-gradient(180deg, #2ba9e3, #1487c3); border-color: #1487c3; box-shadow: 0 6px 15px rgba(20, 135, 195, .27); }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #3cb3ea, #168fce); }
+  .btn-soft { color: #23445f; background: #edf3f8; border-color: #d8e4ee; }
+  .btn-soft:hover:not(:disabled) { background: #e3edf5; }
+  .btn-ghost { color: #2a4a66; background: #fff; border-color: var(--line); }
+  .btn-ghost:hover:not(:disabled) { background: #f3f8fc; border-color: #c6d9e8; }
+  .btn-danger { color: #bb3838; background: #fff; border-color: #efc6c6; }
+  .btn-danger:hover:not(:disabled) { background: #fdf1f1; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+  .two .field { margin-bottom: 0; }
+  .checks { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+  .check { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #35516c; cursor: pointer; user-select: none; }
+  .check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; flex: none; }
+  .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; background: #edf3f8; border-radius: 11px; margin-bottom: 10px; }
+  .seg { border: 0; background: transparent; padding: 7px 4px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600; color: #5d748a; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; white-space: nowrap; }
+  .seg:hover:not(:disabled):not(.active) { color: #2f4e6a; }
+  .seg.active { background: #fff; color: var(--accent-dark); box-shadow: 0 2px 7px rgba(18, 56, 92, .12); }
+  .seg:disabled { opacity: .65; cursor: not-allowed; }
+  .split-opts { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: -1px 0 10px; padding: 8px 10px; background: #f6fafd; border: 1px solid #e2edf6; border-radius: 10px; }
+  .inline-field { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #48627c; font-weight: 500; }
+  .inline-field input { width: 72px; padding: 6px 8px; font-size: 12px; border-radius: 8px; }
+  #draft { height: 150px; resize: vertical; min-height: 110px; max-height: 320px; line-height: 1.65; font-size: 13.5px; padding: 10px 12px; border-radius: 11px; display: block; }
+  .meta-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 11px; color: #7a8fa3; }
+  .meta-row span:last-child { text-align: right; }
+  .queue-head { display: flex; align-items: center; justify-content: space-between; margin: 11px 0 6px; font-size: 11.5px; font-weight: 700; color: #3a5773; letter-spacing: .02em; }
+  .count-badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--accent-dark); background: var(--accent-soft); border-radius: 999px; padding: 2px 8px; }
+  .queue-list { list-style: none; margin: 0; padding: 0; max-height: 122px; overflow-y: auto; position: relative; display: flex; flex-direction: column; gap: 3px; scrollbar-width: thin; }
+  .queue-list:empty::before { content: "メッセージを入力すると、送信する順番がここに表示されます"; display: block; padding: 13px 10px; font-size: 11.5px; color: #8da1b4; text-align: center; border: 1px dashed #d2e0ec; border-radius: 10px; background: #fafcfe; }
+  .q-item { display: flex; align-items: center; gap: 7px; padding: 5px 7px; border-radius: 8px; border: 1px solid transparent; background: #f8fbfd; min-width: 0; }
+  .q-item.active { background: var(--accent-soft); border-color: #a5daf5; }
+  .q-item.sent { background: #f2fbf6; }
+  .q-item.error { background: #fdf1f1; border-color: #f4caca; }
+  .q-item.over { background: #fdf3f3; border-color: #f3cccc; }
+  .q-no { flex: none; width: 21px; height: 21px; border-radius: 6px; display: grid; place-items: center; font-family: var(--mono); font-size: 10px; font-weight: 700; color: #55718b; background: #e8f0f7; }
+  .q-item.active .q-no { color: #fff; background: var(--accent); }
+  .q-item.sent .q-no { color: #fff; background: #27a56b; }
+  .q-item.error .q-no, .q-item.over .q-no { color: #fff; background: #d35353; }
+  .q-no.pulse { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  .q-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: #25425d; }
+  .q-meta { flex: none; font-size: 10px; color: #8398ac; font-family: var(--mono); }
+  .q-meta.over-text { color: #c13e3e; font-weight: 700; }
+  .q-more { padding: 5px 8px; font-size: 11px; color: #7f94a8; text-align: center; }
+  .run-card { background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%); border-color: #cfe3f2; }
+  .run-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .run-label { font-size: 10.5px; font-weight: 700; color: #7b91a6; letter-spacing: .08em; margin-bottom: 2px; }
+  .run-status { font-size: 13px; font-weight: 600; color: #2b4863; line-height: 1.5; overflow-wrap: anywhere; }
+  .run-status.ok { color: #11784c; }
+  .run-status.err { color: #b93434; }
+  .run-status.warn { color: var(--warn); }
+  .run-status.busy { color: var(--accent-dark); }
+  .progress-text { flex: none; font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: #42627f; background: #eef5fb; border: 1px solid #d9e8f4; border-radius: 8px; padding: 3px 8px; }
+  .progress { height: 8px; border-radius: 999px; background: #e4edf5; overflow: hidden; margin: 10px 0 11px; }
+  .progress-bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #2aa9e3, #4cc3ef); transition: width .25s ease; }
+  .actions { display: flex; gap: 7px; align-items: stretch; }
+  .actions .btn { padding-top: 10px; padding-bottom: 10px; }
+  .log { margin-top: 10px; padding: 7px 9px; min-height: 52px; max-height: 104px; overflow-y: auto; background: #f5f9fc; border: 1px solid #e1ebf3; border-radius: 10px; scrollbar-width: thin; }
+  .log:empty::before { content: "送信ログがここに表示されます"; font-size: 11px; color: #93a7ba; }
+  .log-row { display: flex; align-items: baseline; gap: 7px; padding: 2px 0; }
+  .log-time { flex: none; font-family: var(--mono); font-size: 9.5px; color: #8ba0b3; }
+  .log-msg { font-size: 11px; line-height: 1.5; color: #35516a; overflow-wrap: anywhere; }
+  .log-row.ok .log-msg { color: #11784c; }
+  .log-row.err .log-msg { color: #b93434; }
+  .log-row.warn .log-msg { color: #9b6008; }
+  .queue-list::-webkit-scrollbar, .log::-webkit-scrollbar { width: 6px; }
+  .queue-list::-webkit-scrollbar-thumb, .log::-webkit-scrollbar-thumb { background: #c8d9e7; border-radius: 999px; }
+  .link-btn { border: 0; background: transparent; padding: 3px 4px; font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--accent-dark); cursor: pointer; border-radius: 6px; }
+  .link-btn:hover:not(:disabled) { text-decoration: underline; }
+  .link-btn:disabled { opacity: .5; cursor: not-allowed; }
+  input:disabled, select:disabled, textarea:disabled { opacity: .68; cursor: not-allowed; background-color: #f3f7fa; }
+  @media (max-width: 700px) {
+    body { padding: 12px; }
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .q-no.pulse { animation: none; }
+    .btn, .progress-bar { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M21.5 3.5 2.8 10.7c-.9.35-.86 1.63.05 1.93l4.6 1.56 1.72 5.3c.27.83 1.34 1.05 1.92.4l2.45-2.7 4.66 3.44c.72.53 1.75.13 1.93-.74l3.1-15.2c.17-.86-.68-1.6-1.73-1.18Z" fill="currentColor"/>
+          <path d="m8 14.3 11.2-8.6-8.8 9.5-.3 4.2L8 14.3Z" fill="#fff" opacity=".3"/>
+        </svg>
+      </div>
+      <div>
+        <h1>TeleSpam</h1>
+        <p class="sub">Botトークンで、メッセージを自動で送信できます</p>
+      </div>
+    </div>
+    <div id="connPill" class="pill">未確認</div>
+  </header>
+
+  <main class="grid">
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <span class="step">01</span>
+          <h2>接続設定</h2>
+        </div>
+        <label class="field">
+          <span class="label">Botトークン</span>
+          <div class="input-wrap">
+            <input id="token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="123456789:AA...">
+            <button id="toggleToken" class="icon-btn" type="button" aria-label="トークンを表示">
+              <svg id="eyeOpen" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eyeOff" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M6.61 6.61A18.6 18.6 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            </button>
+          </div>
+        </label>
+        <label class="field">
+          <span class="label">チャットID</span>
+          <div class="row-gap">
+            <input id="chatId" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="-1001234567890 または @channel">
+            <button id="fetchChats" class="btn btn-ghost btn-sm" type="button" title="Botに届いた最近のメッセージからチャットIDを探します">チャット取得</button>
+          </div>
+        </label>
+        <select id="chatSelect" class="hidden" aria-label="最近のチャット"></select>
+        <div class="conn-row">
+          <button id="testBtn" class="btn btn-soft btn-sm" type="button">接続テスト</button>
+          <span id="connMsg" class="mini-msg" role="status"></span>
+        </div>
+        <p class="hint">トークンは <code>api.telegram.org</code> にだけ送信され、このブラウザ内に保存されます。<span id="storageNote" class="storage-note hidden">※このプレビュー内では保存は一時的です。HTMLファイルとして開くと自動保存されます。</span></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step">02</span>
+          <h2>送信オプション</h2>
+        </div>
+        <div class="two">
+          <label class="field">
+            <span class="label">送信間隔 <small>秒</small></span>
+            <input id="interval" type="number" min="0.3" max="60" step="0.1" value="1.5">
+          </label>
+          <label class="field">
+            <span class="label">繰り返し <small>回</small></span>
+            <input id="repeat" type="number" min="1" max="20" step="1" value="1">
+          </label>
+        </div>
+        <label class="field">
+          <span class="label">整形モード（parse_mode）</span>
+          <select id="parseMode">
+            <option value="">なし（プレーンテキスト）</option>
+            <option value="HTML">HTML</option>
+            <option value="MarkdownV2">MarkdownV2</option>
+          </select>
+        </label>
+        <div class="checks">
+          <label class="check"><input id="showPreview" type="checkbox"> リンクプレビューを表示</label>
+          <label class="check"><input id="silent" type="checkbox"> 通知音を消す</label>
+          <label class="check"><input id="saveTokenPref" type="checkbox" checked> トークンを保存</label>
+        </div>
+        <p class="hint">同一チャットは <strong>約1通/秒</strong> の制限があります。1.0秒以上を推奨。429時は自動待機します。</p>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <div class="card-head between">
+          <div class="head-left">
+            <span class="step">03</span>
+            <h2>メッセージ</h2>
+          </div>
+          <button id="sampleBtn" class="link-btn" type="button">サンプルを入れる</button>
+        </div>
+        <div class="segmented" role="tablist" aria-label="分割方法">
+          <button class="seg active" data-mode="lines" type="button" role="tab" aria-selected="true">1行 = 1通</button>
+          <button class="seg" data-mode="blocks" type="button" role="tab" aria-selected="false">空行で区切る</button>
+          <button class="seg" data-mode="split" type="button" role="tab" aria-selected="false">文字数で分割</button>
+        </div>
+        <div id="splitOpts" class="split-opts hidden">
+          <label class="inline-field">1通あたり <input id="chunkSize" type="number" min="20" max="4000" step="10" value="500"> 文字</label>
+          <label class="check"><input id="numbered" type="checkbox"> 連番を付ける（1/N）</label>
+        </div>
+        <div class="textarea-wrap">
+          <textarea id="draft" spellcheck="false" placeholder="1通目のメッセージ&#10;2通目のメッセージ&#10;3通目のメッセージ"></textarea>
+        </div>
+        <div class="meta-row">
+          <span id="charCount">0文字</span>
+          <span id="parseHint">改行ごとに1通。空行は無視します</span>
+        </div>
+        <div class="queue-head">
+          <span>送信キュー</span>
+          <span id="queueCount" class="count-badge">0通</span>
+        </div>
+        <ol id="queueList" class="queue-list" aria-label="送信キュー"></ol>
+      </section>
+
+      <section class="card run-card">
+        <div class="run-top">
+          <div>
+            <div class="run-label">ステータス</div>
+            <div id="runStatus" class="run-status" role="status">待機中</div>
+          </div>
+          <div id="progressText" class="progress-text">0 / 0</div>
+        </div>
+        <div id="progressWrap" class="progress" role="progressbar" aria-label="送信の進捗" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <div class="actions">
+          <button id="startBtn" class="btn btn-primary" type="button" title="Ctrl/⌘ + Enter でも開始できます">▶ 連投スタート</button>
+          <button id="pauseBtn" class="btn btn-soft" type="button" disabled>一時停止</button>
+          <button id="stopBtn" class="btn btn-danger" type="button" disabled>停止</button>
+        </div>
+        <div id="log" class="log" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+
+  const tokenEl = $("token");
+  const toggleTokenBtn = $("toggleToken");
+  const eyeOpen = $("eyeOpen");
+  const eyeOff = $("eyeOff");
+  const chatIdEl = $("chatId");
+  const fetchChatsBtn = $("fetchChats");
+  const chatSelectEl = $("chatSelect");
+  const testBtn = $("testBtn");
+  const connMsgEl = $("connMsg");
+  const connPillEl = $("connPill");
+  const storageNoteEl = $("storageNote");
+  const intervalEl = $("interval");
+  const repeatEl = $("repeat");
+  const parseEl = $("parseMode");
+  const showPreviewEl = $("showPreview");
+  const silentEl = $("silent");
+  const saveTokenPrefEl = $("saveTokenPref");
+  const draftEl = $("draft");
+  const segBtns = Array.from(document.querySelectorAll(".seg"));
+  const splitOptsEl = $("splitOpts");
+  const chunkEl = $("chunkSize");
+  const numberedEl = $("numbered");
+  const sampleBtn = $("sampleBtn");
+  const charCountEl = $("charCount");
+  const parseHintEl = $("parseHint");
+  const queueCountEl = $("queueCount");
+  const queueListEl = $("queueList");
+  const runStatusEl = $("runStatus");
+  const progressTextEl = $("progressText");
+  const progressBarEl = $("progressBar");
+  const progressWrapEl = $("progressWrap");
+  const startBtn = $("startBtn");
+  const pauseBtn = $("pauseBtn");
+  const stopBtn = $("stopBtn");
+  const logEl = $("log");
+
+  const K = {
+    token: "tgburst.v1.token",
+    chat: "tgburst.v1.chat",
+    draft: "tgburst.v1.draft",
+    mode: "tgburst.v1.mode",
+    interval: "tgburst.v1.interval",
+    repeat: "tgburst.v1.repeat",
+    parse: "tgburst.v1.parse",
+    preview: "tgburst.v1.preview",
+    silent: "tgburst.v1.silent",
+    saveToken: "tgburst.v1.saveToken",
+    chunk: "tgburst.v1.chunk",
+    numbered: "tgburst.v1.numbered"
+  };
+
+  let storageOk = false;
+  try {
+    const probe = "tgburst.__probe__";
+    window.localStorage.setItem(probe, "1");
+    window.localStorage.removeItem(probe);
+    storageOk = true;
+  } catch (err) {
+    storageOk = false;
+  }
+
+  const store = {
+    get(key) {
+      if (!storageOk) return null;
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    },
+    set(key, val) {
+      if (!storageOk) return;
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    },
+    del(key) {
+      if (!storageOk) return;
+      try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+  };
+
+  const SAMPLE_TEXT = "1通目：本日のお知らせです 📢\n2通目：新しいメニューが公開されました。\n3通目：詳しくは固定メッセージをご確認ください。";
+  const MAX_LEN = 4096;
+  const API_BASE = "https://api.telegram.org/bot";
+
+  let mode = "lines";
+  let connState = "idle";
+  let connLabel = "未確認";
+  let running = false;
+  let paused = false;
+  let stopped = false;
+  let runSeq = 0;
+  let runItems = [];
+  let runStates = [];
+  let runIndex = -1;
+  let runSettings = null;
+  let abortCtrl = null;
+  let keepRunView = false;
+  let doneCount = 0;
+  let errorAt = -1;
+  let saveTimer = null;
+
+  function toNum(v, min, max, fallback) {
+    const n = typeof v === "number" ? v : parseFloat(v);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function clampInt(v, min, max, fallback) {
+    return Math.round(toNum(v, min, max, fallback));
+  }
+
+  function getSettings() {
+    return {
+      interval: Math.round(toNum(intervalEl.value, 0.3, 60, 1.5) * 10) / 10,
+      repeat: clampInt(repeatEl.value, 1, 20, 1),
+      chunkSize: clampInt(chunkEl.value, 20, 4000, 500),
+      parseMode: parseEl.value,
+      showPreview: showPreviewEl.checked,
+      silent: silentEl.checked,
+      numbered: numberedEl.checked
+    };
+  }
+
+  function setPill(kind, text) {
+    connPillEl.className = "pill" + (kind === "ok" ? " ok" : kind === "err" ? " err" : kind === "busy" ? " busy" : "");
+    connPillEl.textContent = text;
+  }
+
+  function restorePill() {
+    if (connState === "ok") setPill("ok", connLabel);
+    else if (connState === "err") setPill("err", connLabel);
+    else setPill("", "未確認");
+  }
+
+  function setRunStatus(text, kind) {
+    runStatusEl.textContent = text;
+    runStatusEl.className = "run-status" + (kind ? " " + kind : "");
+  }
+
+  function setProgress(done, total) {
+    progressTextEl.textContent = done + " / " + total;
+    const pct = total > 0 ? Math.min(100, Math.max(0, (done / total) * 100)) : 0;
+    progressBarEl.style.width = pct + "%";
+    progressWrapEl.setAttribute("aria-valuemax", String(total));
+    progressWrapEl.setAttribute("aria-valuenow", String(done));
+  }
+
+  function addLog(text, kind) {
+    const row = document.createElement("div");
+    row.className = "log-row" + (kind ? " " + kind : "");
+    const time = document.createElement("span");
+    time.className = "log-time";
+    const d = new Date();
+    time.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()]
+      .map((n) => String(n).padStart(2, "0")).join(":");
+    const msg = document.createElement("span");
+    msg.className = "log-msg";
+    msg.textContent = text;
+    row.append(time, msg);
+    logEl.appendChild(row);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function displayChatTitle(chat) {
+    if (!chat) return "チャット";
+    if (chat.title) return chat.title;
+    if (chat.username) return "@" + chat.username;
+    const n = [chat.first_name, chat.last_name].filter(Boolean).join(" ");
+    return n || "チャット";
+  }
+
+  function chatTypeLabel(chat) {
+    if (chat.type === "private") return "個人";
+    if (chat.type === "channel") return "チャンネル";
+    return "グループ";
+  }
+
+  class ApiError extends Error {
+    constructor(message, status, data) {
+      super(message);
+      this.name = "ApiError";
+      this.status = status;
+      this.data = data;
+    }
+  }
+
+  function friendlyError(err) {
+    if (!err) return "不明なエラーが発生しました";
+    if (err.name === "AbortError") return "送信をキャンセルしました";
+    if (err.name !== "ApiError") return err.message || "通信に失敗しました";
+    const raw = err.message || "";
+    const d = raw.toLowerCase();
+    if (err.status === 401 || d.includes("unauthorized")) return "Botトークンが無効です。@BotFather で確認してください";
+    if (d.includes("chat not found")) return "チャットIDが見つかりません。Botがそのチャットに参加しているか確認してください";
+    if (d.includes("bot was blocked")) return "Botがブロックされています。ブロックを解除してください";
+    if (d.includes("bot was kicked")) return "Botがチャットから退出しているため送信できません";
+    if (d.includes("not enough rights") || d.includes("chat_write_forbidden") || d.includes("have no rights")) return "このチャットに投稿する権限がありません";
+    if (d.includes("can't parse entities") || d.includes("unsupported start tag") || d.includes("entity")) return "記法エラー：" + raw;
+    if (d.includes("webhook is active")) return "Webhookが設定されているためチャット一覧を取得できません。チャットIDを直接入力してください";
+    if (err.status === 429) return "レート制限に達しました。少し待ってから再試行してください";
+    return raw || ("APIエラー（HTTP " + err.status + "）");
+  }
+
+  async function api(method, params, opts) {
+    const options = opts || {};
+    const token = (options.token !== undefined ? options.token : tokenEl.value).trim();
+    if (!token) throw new Error("Botトークンを入力してください");
+    const body = new URLSearchParams();
+    Object.keys(params || {}).forEach((key) => {
+      const val = params[key];
+      if (val === undefined || val === null) return;
+      body.append(key, typeof val === "string" ? val : JSON.stringify(val));
+    });
+    let res;
+    try {
+      res = await fetch(API_BASE + token + "/" + method, {
+        method: "POST",
+        body: body,
+        signal: options.signal
+      });
+    } catch (err) {
+      if (err && err.name === "AbortError") throw err;
+      throw new Error("ネットワークエラー：インターネット接続を確認してください");
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!data || typeof data !== "object") {
+      throw new ApiError("HTTP " + res.status + "：応答を解析できません", res.status, null);
+    }
+    if (!data.ok) {
+      throw new ApiError(data.description || ("APIエラー（HTTP " + res.status + "）"), res.status, data);
+    }
+    return data.result;
+  }
+
+  function toggleBusy(btn, busy, busyText, idleText) {
+    btn.disabled = busy;
+    btn.textContent = busy ? busyText : idleText;
+  }
+
+  function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function interruptibleWait(ms, my) {
+    return new Promise((resolve) => {
+      const start = performance.now();
+      const tick = () => {
+        if (!running || stopped || my !== runSeq || performance.now() - start >= ms) {
+          resolve();
+          return;
+        }
+        setTimeout(tick, Math.min(50, ms));
+      };
+      tick();
+    });
+  }
+
+  function splitByLength(text, size, numbered) {
+    const chars = Array.from(text.replace(/\r\n/g, "\n").trim());
+    const hard = Math.min(size, 4000);
+    const soft = Math.max(1, Math.floor(hard * 0.6));
+    const chunks = [];
+    let i = 0;
+    while (i < chars.length) {
+      let end = i;
+      let units = 0;
+      let lastNl = -1;
+      while (end < chars.length && (end - i) < hard) {
+        const cp = chars[end];
+        const u = cp.length;
+        if (units + u > hard) break;
+        units += u;
+        end += 1;
+        if (cp === "\n") lastNl = end;
+      }
+      if (end < chars.length && lastNl > i + soft) end = lastNl;
+      if (end === i) end = i + 1;
+      const chunk = chars.slice(i, end).join("").trim();
+      if (chunk) chunks.push(chunk);
+      i = end;
+    }
+    if (numbered && chunks.length > 1) {
+      return chunks.map((c, k) => (k + 1) + "/" + chunks.length + "\n" + c);
+    }
+    return chunks;
+  }
+
+  function buildBaseMessages(s) {
+    const raw = draftEl.value;
+    if (!raw || !raw.trim()) return [];
+    if (mode === "lines") {
+      return raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    }
+    if (mode === "blocks") {
+      return raw.replace(/\r\n/g, "\n").split(/\n(?:[ \t]*\n)+/).map((b) => b.trim()).filter(Boolean);
+    }
+    return splitByLength(raw, s.chunkSize, s.numbered);
+  }
+
+  function buildQueue(s) {
+    const base = buildBaseMessages(s);
+    const rep = s.repeat;
+    if (!base.length) return { base: base, items: [], repeat: rep };
+    if (rep <= 1) return { base: base, items: base.slice(), repeat: 1 };
+    const items = [];
+    for (let r = 0; r < rep; r++) {
+      for (let k = 0; k < base.length; k++) items.push(base[k]);
+    }
+    return { base: base, items: items, repeat: rep };
+  }
+
+  function updateCharMeta() {
+    const s = getSettings();
+    const q = buildQueue(s);
+    charCountEl.textContent = draftEl.value.length + "文字";
+    if (mode === "split") {
+      parseHintEl.textContent = "最大" + s.chunkSize + "文字ずつ → " + q.base.length + "通に分割" + (s.repeat > 1 ? " × " + s.repeat + "回" : "");
+    } else if (q.base.length > 0 && s.repeat > 1) {
+      parseHintEl.textContent = q.base.length + "通 × " + s.repeat + "回 = " + q.items.length + "通";
+    } else if (mode === "lines") {
+      parseHintEl.textContent = "改行ごとに1通。空行は無視します";
+    } else {
+      parseHintEl.textContent = "空行で区切って、ひとかたまりを1通にします";
+    }
+  }
+
+  function refreshIdleStatus() {
+    if (running) return;
+    const s = getSettings();
+    const q = buildQueue(s);
+    const total = q.items.length;
+    setProgress(0, total);
+    const token = tokenEl.value.trim();
+    const chatId = chatIdEl.value.trim();
+    const over = q.items.findIndex((m) => m.length > MAX_LEN);
+    if (!token) { setRunStatus("Botトークンを入力してください", ""); return; }
+    if (!chatId) { setRunStatus("チャットIDを入力するか、「チャット取得」で選択してください", ""); return; }
+    if (!total) { setRunStatus("メッセージを入力すると送信キューを作成します", ""); return; }
+    if (over !== -1) {
+      setRunStatus("#" + (over + 1) + " が4096文字を超えています。「文字数で分割」を使ってください", "err");
+      return;
+    }
+    const desc = q.base.length !== total ? q.base.length + "通 × " + s.repeat + "回 = " + total + "通" : total + "通";
+    setRunStatus("送信準備OK — " + desc + "を" + s.interval + "秒間隔で送信します", "ok");
+  }
+
+  function renderQueue() {
+    const useRun = running || keepRunView;
+    let items;
+    let states = null;
+    let active = -1;
+    let base = null;
+    let repeat = 1;
+    if (useRun) {
+      items = runItems;
+      states = runStates;
+      active = running ? runIndex : -1;
+    } else {
+      const s = getSettings();
+      const q = buildQueue(s);
+      items = q.items;
+      base = q.base;
+      repeat = q.repeat;
+    }
+    queueCountEl.textContent = items.length + "通";
+    queueCountEl.title = (base && repeat > 1) ? base.length + "通 × " + repeat + "回" : "";
+    queueListEl.replaceChildren();
+    const frag = document.createDocumentFragment();
+    const limit = 200;
+    items.slice(0, limit).forEach((text, i) => {
+      const li = document.createElement("li");
+      const len = text.length;
+      const state = states ? states[i] : null;
+      li.className = "q-item";
+      if (state === "ok") li.classList.add("sent");
+      else if (state === "err") li.classList.add("error");
+      else if (running && active === i) li.classList.add("active");
+      else if (states === null && len > MAX_LEN) li.classList.add("over");
+      const no = document.createElement("span");
+      no.className = "q-no";
+      if (state === "ok") no.textContent = "✓";
+      else if (state === "err") no.textContent = "!";
+      else if (running && active === i) { no.textContent = "•"; no.classList.add("pulse"); }
+      else no.textContent = String(i + 1);
+      const body = document.createElement("span");
+      body.className = "q-text";
+      body.textContent = text.replace(/\s*\n\s*/g, " ↵ ");
+      body.title = text;
+      const meta = document.createElement("span");
+      meta.className = "q-meta";
+      if (state === "ok") meta.textContent = "送信済み";
+      else if (state === "err") meta.textContent = "失敗";
+      else if (running && active === i) meta.textContent = "送信中";
+      else {
+        meta.textContent = len + "字";
+        if (len > MAX_LEN) meta.classList.add("over-text");
+      }
+      li.append(no, body, meta);
+      frag.appendChild(li);
+    });
+    if (items.length > limit) {
+      const more = document.createElement("li");
+      more.className = "q-more";
+      more.textContent = "ほか " + (items.length - limit) + "通";
+      frag.appendChild(more);
+    }
+    queueListEl.appendChild(frag);
+    const activeEl = queueListEl.querySelector(".q-item.active");
+    if (activeEl) {
+      const top = activeEl.offsetTop;
+      const bottom = top + activeEl.offsetHeight;
+      if (top < queueListEl.scrollTop) queueListEl.scrollTop = top;
+      else if (bottom > queueListEl.scrollTop + queueListEl.clientHeight) {
+        queueListEl.scrollTop = bottom - queueListEl.clientHeight;
+      }
+    }
+  }
+
+  function renderIdle() {
+    updateCharMeta();
+    renderQueue();
+    if (!running && !keepRunView) refreshIdleStatus();
+  }
+
+  function applyModeUI() {
+    splitOptsEl.classList.toggle("hidden", mode !== "split");
+    segBtns.forEach((b) => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
+  function saveAll() {
+    if (!storageOk) return;
+    store.set(K.chat, chatIdEl.value.trim());
+    store.set(K.draft, draftEl.value);
+    store.set(K.mode, mode);
+    store.set(K.interval, intervalEl.value);
+    store.set(K.repeat, repeatEl.value);
+    store.set(K.parse, parseEl.value);
+    store.set(K.preview, showPreviewEl.checked ? "1" : "0");
+    store.set(K.silent, silentEl.checked ? "1" : "0");
+    store.set(K.chunk, chunkEl.value);
+    store.set(K.numbered, numberedEl.checked ? "1" : "0");
+    store.set(K.saveToken, saveTokenPrefEl.checked ? "1" : "0");
+    if (saveTokenPrefEl.checked) store.set(K.token, tokenEl.value.trim());
+    else store.del(K.token);
+  }
+
+  function scheduleSave() {
+    if (!storageOk) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveAll, 160);
+  }
+
+  function lockInputs(lock) {
+    const targets = [
+      tokenEl, toggleTokenBtn, chatIdEl, fetchChatsBtn, testBtn, intervalEl, repeatEl, parseEl,
+      showPreviewEl, silentEl, saveTokenPrefEl, draftEl, chunkEl, numberedEl, sampleBtn, chatSelectEl
+    ].concat(segBtns);
+    targets.forEach((el) => { el.disabled = lock; });
+  }
+
+  async function testConnection() {
+    const token = tokenEl.value.trim();
+    if (!token) {
+      connMsgEl.textContent = "Botトークンを入力してください";
+      connMsgEl.className = "mini-msg err";
+      tokenEl.focus();
+      return;
+    }
+    toggleBusy(testBtn, true, "確認中…", "接続テスト");
+    connMsgEl.textContent = "";
+    try {
+      const me = await api("getMe", {}, { token: token });
+      const botName = me.username ? "@" + me.username : (me.first_name || "Bot");
+      let chatTitle = "";
+      const chatId = chatIdEl.value.trim();
+      if (chatId) {
+        try {
+          const chat = await api("getChat", { chat_id: chatId }, { token: token });
+          chatTitle = displayChatTitle(chat);
+        } catch (chatErr) {
+          connState = "err";
+          connLabel = "宛先エラー";
+          setPill("err", connLabel);
+          connMsgEl.textContent = "Botは有効ですが、チャットを確認できません：" + friendlyError(chatErr);
+          connMsgEl.className = "mini-msg err";
+          return;
+        }
+      }
+      connState = "ok";
+      connLabel = "接続OK " + botName;
+      setPill("ok", connLabel);
+      connMsgEl.textContent = chatTitle
+        ? "接続OK：" + botName + " → " + chatTitle
+        : "接続OK：" + botName + "（チャットIDは未入力）";
+      connMsgEl.className = "mini-msg ok";
+    } catch (err) {
+      connState = "err";
+      connLabel = "接続エラー";
+      setPill("err", connLabel);
+      connMsgEl.textContent = friendlyError(err);
+      connMsgEl.className = "mini-msg err";
+    } finally {
+      toggleBusy(testBtn, false, "確認中…", "接続テスト");
+    }
+  }
+
+  async function fetchChats() {
+    const token = tokenEl.value.trim();
+    if (!token) {
+      connMsgEl.textContent = "先にBotトークンを入力してください";
+      connMsgEl.className = "mini-msg err";
+      tokenEl.focus();
+      return;
+    }
+    toggleBusy(fetchChatsBtn, true, "取得中…", "チャット取得");
+    connMsgEl.textContent = "";
+    try {
+      const updates = await api("getUpdates", { limit: 100, timeout: 0 }, { token: token });
+      const list = Array.isArray(updates) ? updates : [];
+      const seen = new Set();
+      const chats = [];
+      for (let i = list.length - 1; i >= 0; i--) {
+        const u = list[i];
+        const m = u.message || u.edited_message || u.channel_post || u.edited_channel_post || u.my_chat_member || u.chat_member;
+        const chat = (m && m.chat) || (u.callback_query && u.callback_query.message && u.callback_query.message.chat);
+        if (!chat || chat.id === undefined) continue;
+        const key = String(chat.id);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        chats.push(chat);
+      }
+      chatSelectEl.replaceChildren();
+      if (!chats.length) {
+        chatSelectEl.classList.add("hidden");
+        connMsgEl.textContent = "チャットが見つかりません。Botにメッセージを送ってから再試行してください";
+        connMsgEl.className = "mini-msg";
+        return;
+      }
+      const ph = document.createElement("option");
+      ph.value = "";
+      ph.textContent = "チャットを選択（" + chats.length + "件）";
+      chatSelectEl.appendChild(ph);
+      chats.forEach((chat) => {
+        const opt = document.createElement("option");
+        opt.value = String(chat.id);
+        opt.textContent = displayChatTitle(chat) + "（" + chatTypeLabel(chat) + "） — " + chat.id;
+        chatSelectEl.appendChild(opt);
+      });
+      chatSelectEl.classList.remove("hidden");
+      if (chats.length === 1) {
+        chatSelectEl.value = String(chats[0].id);
+        chatIdEl.value = chatSelectEl.value;
+        keepRunView = false;
+        renderIdle();
+        scheduleSave();
+        connMsgEl.textContent = "1件見つかりました。チャットIDを入力しました：" + displayChatTitle(chats[0]);
+        connMsgEl.className = "mini-msg ok";
+      } else {
+        connMsgEl.textContent = chats.length + "件見つかりました。一覧から選択してください";
+        connMsgEl.className = "mini-msg ok";
+      }
+    } catch (err) {
+      chatSelectEl.classList.add("hidden");
+      connMsgEl.textContent = friendlyError(err);
+      connMsgEl.className = "mini-msg err";
+    } finally {
+      toggleBusy(fetchChatsBtn, false, "取得中…", "チャット取得");
+    }
+  }
+
+  async function sendWithRetry(text, s, chatId, token, my) {
+    const payload = { chat_id: chatId, text: text };
+    if (s.parseMode) payload.parse_mode = s.parseMode;
+    if (!s.showPreview) payload.link_preview_options = { is_disabled: true };
+    if (s.silent) payload.disable_notification = true;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (stopped || my !== runSeq) throw new DOMException("Aborted", "AbortError");
+      try {
+        return await api("sendMessage", payload, {
+          token: token,
+          signal: abortCtrl ? abortCtrl.signal : undefined
+        });
+      } catch (err) {
+        if (stopped || my !== runSeq || (err && err.name === "AbortError")) throw err;
+        const status = err && typeof err.status === "number" ? err.status : 0;
+        const retryAfter = err && err.data && err.data.parameters ? Number(err.data.parameters.retry_after) : 0;
+        if (status === 429 && attempt < 2) {
+          const waitSec = retryAfter > 0 ? retryAfter : 2;
+          addLog("レート制限 — " + waitSec + "秒待って再試行します", "warn");
+          setRunStatus("レート制限待機中 — " + waitSec + "秒後に再試行します", "warn");
+          await interruptibleWait(waitSec * 1000 + 300, my);
+          if (stopped || my !== runSeq) throw new DOMException("Aborted", "AbortError");
+          if (!paused) setRunStatus("送信中 — " + (runIndex + 1) + " / " + runItems.length + " 通目", "busy");
+          continue;
+        }
+        if (status >= 500 && attempt < 2) {
+          addLog("サーバーエラー — 1.5秒後に再試行します", "warn");
+          await interruptibleWait(1500, my);
+          if (stopped || my !== runSeq) throw new DOMException("Aborted", "AbortError");
+          continue;
+        }
+        throw err;
+      }
+    }
+    throw new Error("送信に失敗しました");
+  }
+
+  async function startRun() {
+    if (running) return;
+    const token = tokenEl.value.trim();
+    const chatId = chatIdEl.value.trim();
+    if (!token) { setRunStatus("Botトークンを入力してください", "err"); tokenEl.focus(); return; }
+    if (!chatId) { setRunStatus("チャットIDを入力するか、「チャット取得」で選択してください", "err"); chatIdEl.focus(); return; }
+    const s = getSettings();
+    const q = buildQueue(s);
+    if (!q.items.length) { setRunStatus("送信するメッセージがありません", "err"); draftEl.focus(); return; }
+    const overIdx = q.items.findIndex((m) => m.length > MAX_LEN);
+    if (overIdx !== -1) {
+      setRunStatus("#" + (overIdx + 1) + " が4096文字を超えています（" + q.items[overIdx].length + "文字）。「文字数で分割」を使ってください", "err");
+      return;
+    }
+
+    runSeq += 1;
+    const my = runSeq;
+    runItems = q.items.slice();
+    runStates = runItems.map(() => "pending");
+    runIndex = -1;
+    runSettings = s;
+    doneCount = 0;
+    errorAt = -1;
+    stopped = false;
+    paused = false;
+    running = true;
+    keepRunView = true;
+    abortCtrl = new AbortController();
+
+    lockInputs(true);
+    startBtn.disabled = true;
+    startBtn.textContent = "送信中…";
+    pauseBtn.disabled = false;
+    pauseBtn.textContent = "一時停止";
+    stopBtn.disabled = false;
+    logEl.replaceChildren();
+    setPill("busy", "送信中…");
+    setRunStatus("連投を開始しています…", "busy");
+    addLog("連投を開始：" + runItems.length + "通 / 間隔 " + s.interval + "秒", "info");
+    renderQueue();
+
+    for (let i = 0; i < runItems.length; i++) {
+      while (paused && !stopped && my === runSeq) await wait(80);
+      if (stopped || my !== runSeq) break;
+      runIndex = i;
+      runStates[i] = "sending";
+      renderQueue();
+      setProgress(i, runItems.length);
+      setRunStatus("送信中 — " + (i + 1) + " / " + runItems.length + " 通目", "busy");
+      try {
+        await sendWithRetry(runItems[i], s, chatId, token, my);
+      } catch (err) {
+        if (stopped || my !== runSeq || (err && err.name === "AbortError")) break;
+        runStates[i] = "err";
+        errorAt = i;
+        addLog("#" + (i + 1) + " 失敗：" + friendlyError(err), "err");
+        break;
+      }
+      if (stopped || my !== runSeq) break;
+      runStates[i] = "ok";
+      doneCount = i + 1;
+      setProgress(doneCount, runItems.length);
+      addLog("#" + (i + 1) + " 送信完了", "ok");
+      if (paused) setRunStatus("一時停止中 — 残り " + (runItems.length - doneCount) + " 通", "warn");
+      renderQueue();
+      if (i < runItems.length - 1) {
+        await interruptibleWait(s.interval * 1000, my);
+      }
+    }
+    finishRun(my);
+  }
+
+  function finishRun(my) {
+    if (my !== runSeq) return;
+    runStates = runStates.map((st) => (st === "sending" ? "pending" : st));
+    const total = runItems.length;
+    const wasStopped = stopped;
+    running = false;
+    paused = false;
+    abortCtrl = null;
+    lockInputs(false);
+    startBtn.disabled = false;
+    startBtn.textContent = "▶ 連投スタート";
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = "一時停止";
+    stopBtn.disabled = true;
+    if (doneCount >= total) {
+      setProgress(total, total);
+      setRunStatus("完了 — " + total + "通を送信しました", "ok");
+      addLog("完了：" + total + "通を送信しました", "ok");
+      if (!connLabel || connLabel.indexOf("接続OK") !== 0) connLabel = "接続OK";
+      connState = "ok";
+      setPill("ok", connLabel);
+    } else if (errorAt !== -1) {
+      setRunStatus("エラーで停止 — " + doneCount + " / " + total + " 通送信済み", "err");
+      connState = "err";
+      connLabel = "送信エラー";
+      setPill("err", connLabel);
+    } else if (wasStopped) {
+      setRunStatus("停止しました — " + doneCount + " / " + total + " 通送信済み", "warn");
+      addLog("停止：" + doneCount + " / " + total + " 通送信済み", "info");
+      restorePill();
+    } else {
+      restorePill();
+    }
+    renderQueue();
+  }
+
+  function togglePause() {
+    if (!running) return;
+    paused = !paused;
+    pauseBtn.textContent = paused ? "再開" : "一時停止";
+    if (paused) {
+      addLog("一時停止しました", "info");
+      const sendingNow = runIndex >= 0 && runStates[runIndex] === "sending";
+      if (sendingNow) setRunStatus("一時停止中 — 現在の送信完了後に待機します", "warn");
+      else setRunStatus("一時停止中 — 再開すると次のメッセージを送信します", "warn");
+    } else {
+      addLog("再開しました", "info");
+      setRunStatus("送信中 — " + (runIndex + 1) + " / " + runItems.length + " 通目", "busy");
+    }
+  }
+
+  function stopRun() {
+    if (!running) return;
+    stopped = true;
+    pauseBtn.disabled = true;
+    stopBtn.disabled = true;
+    if (abortCtrl) abortCtrl.abort();
+    setRunStatus("停止しています…", "warn");
+  }
+
+  function init() {
+    const savedMode = store.get(K.mode);
+    mode = (savedMode === "blocks" || savedMode === "split") ? savedMode : "lines";
+    const savePref = store.get(K.saveToken);
+    saveTokenPrefEl.checked = savePref === null ? true : savePref === "1";
+    tokenEl.value = saveTokenPrefEl.checked ? (store.get(K.token) || "") : "";
+    chatIdEl.value = store.get(K.chat) || "";
+    draftEl.value = store.get(K.draft) || "";
+    intervalEl.value = String(toNum(store.get(K.interval), 0.3, 60, 1.5));
+    repeatEl.value = String(clampInt(store.get(K.repeat), 1, 20, 1));
+    chunkEl.value = String(clampInt(store.get(K.chunk), 20, 4000, 500));
+    const savedParse = store.get(K.parse);
+    parseEl.value = (savedParse === "HTML" || savedParse === "MarkdownV2") ? savedParse : "";
+    showPreviewEl.checked = store.get(K.preview) === "1";
+    silentEl.checked = store.get(K.silent) === "1";
+    numberedEl.checked = store.get(K.numbered) === "1";
+    if (!storageOk && storageNoteEl) storageNoteEl.classList.remove("hidden");
+    applyModeUI();
+    restorePill();
+    renderIdle();
+  }
+
+  tokenEl.addEventListener("input", () => {
+    connState = "idle";
+    connLabel = "未確認";
+    restorePill();
+    connMsgEl.textContent = "";
+    connMsgEl.className = "mini-msg";
+    keepRunView = false;
+    renderIdle();
+    scheduleSave();
+  });
+
+  chatIdEl.addEventListener("input", () => {
+    if (connState !== "idle") {
+      connState = "idle";
+      connLabel = "未確認";
+      restorePill();
+    }
+    connMsgEl.textContent = "";
+    connMsgEl.className = "mini-msg";
+    keepRunView = false;
+    renderIdle();
+    scheduleSave();
+  });
+
+  chatSelectEl.addEventListener("change", () => {
+    if (!chatSelectEl.value) return;
+    chatIdEl.value = chatSelectEl.value;
+    connState = "idle";
+    connLabel = "未確認";
+    restorePill();
+    keepRunView = false;
+    renderIdle();
+    scheduleSave();
+    connMsgEl.textContent = "チャットIDを入力しました";
+    connMsgEl.className = "mini-msg ok";
+  });
+
+  toggleTokenBtn.addEventListener("click", () => {
+    const show = tokenEl.type === "password";
+    tokenEl.type = show ? "text" : "password";
+    eyeOpen.classList.toggle("hidden", show);
+    eyeOff.classList.toggle("hidden", !show);
+    toggleTokenBtn.setAttribute("aria-label", show ? "トークンを隠す" : "トークンを表示");
+  });
+
+  testBtn.addEventListener("click", testConnection);
+  fetchChatsBtn.addEventListener("click", fetchChats);
+
+  segBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (running) return;
+      mode = btn.dataset.mode === "split" ? "split" : btn.dataset.mode === "blocks" ? "blocks" : "lines";
+      applyModeUI();
+      keepRunView = false;
+      renderIdle();
+      scheduleSave();
+    });
+  });
+
+  draftEl.addEventListener("input", () => {
+    keepRunView = false;
+    renderIdle();
+    scheduleSave();
+  });
+
+  draftEl.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      startRun();
+    }
+  });
+
+  intervalEl.addEventListener("input", () => {
+    scheduleSave();
+    if (!running && !keepRunView) refreshIdleStatus();
+  });
+  intervalEl.addEventListener("change", () => {
+    intervalEl.value = String(getSettings().interval);
+    scheduleSave();
+    if (!running && !keepRunView) refreshIdleStatus();
+  });
+
+  repeatEl.addEventListener("input", () => {
+    keepRunView = false;
+    renderIdle();
+    scheduleSave();
+  });
+  repeatEl.addEventListener("change", () => {
+    keepRunView = false;
+    repeatEl.value = String(getSettings().repeat);
+    renderIdle();
+    scheduleSave();
+  });
+
+  chunkEl.addEventListener("input", () => {
+    keepRunView = false;
+    renderIdle();
+    scheduleSave();
+  });
+  chunkEl.addEventListener("change", () => {
+    keepRunView = false;
+    chunkEl.value = String(getSettings().chunkSize);
+    renderIdle();
+    scheduleSave();
+  });
+
+  numberedEl.addEventListener("change", () => {
+    keepRunView = false;
+    renderIdle();
+    scheduleSave();
+  });
+
+  parseEl.addEventListener("change", () => { scheduleSave(); });
+  showPreviewEl.addEventListener("change", () => { scheduleSave(); });
+  silentEl.addEventListener("change", () => { scheduleSave(); });
+  saveTokenPrefEl.addEventListener("change", () => { scheduleSave(); });
+
+  sampleBtn.addEventListener("click", () => {
+    if (running) return;
+    draftEl.value = SAMPLE_TEXT;
+    mode = "lines";
+    applyModeUI();
+    keepRunView = false;
+    renderIdle();
+    scheduleSave();
+  });
+
+  startBtn.addEventListener("click", startRun);
+  pauseBtn.addEventListener("click", togglePause);
+  stopBtn.addEventListener("click", stopRun);
+
+  init();
+})();
+</script>
+</body>
+</html>
